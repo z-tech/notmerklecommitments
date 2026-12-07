@@ -1,0 +1,13 @@
+[package]
+name = "merkle_multicommit"
+version = "0.1.0"
+edition = "2021"
+description = "Merkle commitments with a batched multicommit and compressed multi-openings (zero dependencies)"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

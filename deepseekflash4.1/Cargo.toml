@@ -1,0 +1,20 @@
+[package]
+name = "deepseekflash4_1"
+version = "0.1.0"
+edition = "2021"
+description = "Merkle commitments with compact multi-leaf proofs"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "deepseekflash4_1"
+path = "src/lib.rs"
+
+[[example]]
+name = "bench"
+path = "examples/bench.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
