@@ -45,7 +45,9 @@ a level and an index to every sibling hash and define no byte encoding.
 
 ## 4. Findings
 
-**Finding 1 (`luna5.6`, `sonnet4.6`: position binding fails).** The commitment
+### **Finding 1) Position Binding Fails (`luna5.6`, `sonnet4.6`).**
+
+The commitment
 is the bare top hash, so it does not determine `n`. The verifier takes `n` from
 the proof. Commit to `(a, b, c)`. The top hash is `H(0x01 || h_ab || h_c)`,
 where `h_ab` is the parent of the first two leaves. The proof
@@ -57,26 +59,34 @@ leaf_count = 2, leaf_indices = [1], siblings = [(level 0, index 0, h_ab)]
 is accepted for the message `c`. The honest opening of position 1 is `b`. Both
 are accepted under the same commitment.
 
-**Finding 2 (`luna5.6`, `sonnet4.6`: single-leaf proofs do not bind the
-position).** `verify_proof` never reads `leaf_index`. An honest proof for
+
+### **Finding 2) single-leaf proofs do not bind the position (`luna5.6`, `sonnet4.6`)**
+
+`verify_proof` never reads `leaf_index`. An honest proof for
 position 2, with `leaf_index` set to 0, is accepted.
 
-**Finding 3 (`deepseekflash4.1`: an opening to an arbitrary message is
-accepted).** The verifier does not require the positions to be distinct. It
+
+### **Finding 3) an opening to an arbitrary message is accepted  (`deepseekflash4.1`)**
+
+The verifier does not require the positions to be distinct. It
 stores the leaf hashes in a map keyed by position, so a later entry replaces an
 earlier one. Take an honest proof for position 2 with message `m`. Set
 `indices = [2, 2]` and supply the messages `(x, m)` for any `x`. The verifier
 accepts, and so accepts the claim that position 2 holds `x`.
 
-**Finding 4 (`deepseekflash4.1`: the verifier can be made to panic).** The
-number of levels is read from the proof and used as a shift amount. A proof
+
+### **Finding 4) the verifier can be made to panic (`deepseekflash4.1`)**
+
+The number of levels is read from the proof and used as a shift amount. A proof
 with 70 levels, the extra ones empty, panics in a debug build.
 
-**Finding 5 (`haiku5.5`: the encoding is not canonical).** The decoder accepts
-padded varints. Replacing a first byte `b` by the two bytes `b | 0x80, 0x00`
+### **Finding 5) the encoding is not canonical (`haiku5.5`)**
+
+The decoder accepts padded varints. Replacing a first byte `b` by the two bytes `b | 0x80, 0x00`
 gives a different byte string that decodes to the same proof. This does not
 break position binding. It matters to any protocol that hashes or compares
 encoded proofs.
+
 
 **`sol6`.** The analogues of the attacks above are rejected: a proof with a
 changed `leaf_count`, a padded varint, and a proof from the tree `(a, b, c, c)`
