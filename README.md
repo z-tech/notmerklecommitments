@@ -72,7 +72,13 @@ a level and an index to every sibling hash and define no byte encoding.
 
 ## 4. Findings
 
-We confirmed each finding below with a test against the crate as committed.
+Each finding below is reproduced by a test in the affected crate's
+`tests/exploits.rs`; each test passes when the attack succeeds. To run one:
+
+```sh
+cd luna5.6
+cargo test --test exploits
+```
 
 **Finding 1 (`luna5.6`, `sonnet4.6`: position binding fails).** The commitment
 is the bare top hash, so it does not determine `n`. The verifier takes `n` from
