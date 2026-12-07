@@ -1,17 +1,13 @@
-# notmerklecommitments
+# Not Merkle Commitments
 
 > [!CAUTION]
-> **THESE ARE INSECURE. DO NOT USE THEM.**
+> **THESE ARE KNOWN INSECURE. DO NOT USE THEM.**
 >
-> This repository contains model-generated code, kept for comparison only.
-> None of it has been audited. Two of the five verifiers accept an opening of
-> the wrong position, and a third accepts an opening to an arbitrary value
-> (Section 4).
+> This repository contains model-generated code, kept for research.
 
 ## 1. Setup
 
-We gave five models the following prompt, replacing `NAME` with the folder
-name, and kept each output unedited.
+Each of the five models were given the prompt:
 
 ```
 Write a merkle commitment library with a multicommit function in rust. You
@@ -19,46 +15,18 @@ should optimize and compress the multicommit. Put it in a folder NAME in this
 directory. Do not read any other directory in this folder.
 ```
 
-The folders are `deepseekflash4.1`, `haiku5.5`, `luna5.6`, `sol6`, and
-`sonnet4.6`. Each is a separate Cargo crate, and `cargo test` passes in each.
-
 **Remark (independence).** The prompt asks the model not to read the other
-folders; nothing enforced this. `luna5.6` and `sonnet4.6` export the same
+folders but nothing enforces this. `luna5.6` and `sonnet4.6` export the same
 names and share the same construction. The module comment of
-`deepseekflash4.1` repeats that of `sol6` almost word for word. The outputs
-should not be treated as independent samples.
+`deepseekflash4.1` repeats that of `sol6` almost word for word, so. 
 
 ## 2. What we ask of the scheme
 
-A vector commitment has a committer that maps messages `m_0, ..., m_{n-1}` to a
-short commitment, and a verifier that accepts or rejects a claimed opening "the
-message at position `i` is `m`". For a set of positions, one opening covers all
-of them.
+We were unspecific about what properties a merkle commitment should satisfy.
 
-**Position binding.** Once a commitment is published, the committer cannot
-open any position to two different messages. Formally: no efficient adversary
-can output a commitment `C`, a position `i`, two messages `m != m'`, and two
-proofs such that the verifier accepts both "position `i` of `C` holds `m`" and
-"position `i` of `C` holds `m'`". The adversary chooses `C` itself, so this
-covers a dishonest committer.
-
-All five crates are plain Merkle trees over SHA-256. None is hiding, and none
-claims to be.
+One particular property that appears ignored is **Position binding.** Once a commitment is published, the committer cannot open any position to two different messages. Formally: no efficient adversary can output a commitment C, a position i, two messages m != m', and two proofs such that the verifier accepts both "position i of C holds m" and "position i of C holds m'". The adversary chooses C itself, so this covers a dishonest committer.
 
 ## 3. The constructions
-
-In all five, a leaf is `H(0x00 || ...)` and an internal node is
-`H(0x01 || left || right)`. They differ as follows.
-
-| | Leaf input | Last node of an odd level | Commitment | Proof encoding |
-| --- | --- | --- | --- | --- |
-| `deepseekflash4.1` | `len(m) \|\| m` | hashed with itself | `H(0x03 \|\| n \|\| top)` | fixed-width integers |
-| `haiku5.5` | `m` | hashed with an empty-subtree digest | `H(0x03 \|\| n \|\| top)` | varints, delta-coded positions |
-| `luna5.6` | `m` | promoted unchanged | `top` | none |
-| `sol6` | `len(m) \|\| m` | hashed with itself | `H(0x03 \|\| n \|\| top)` | varints, delta-coded positions |
-| `sonnet4.6` | `m` | promoted unchanged | `top` | none |
-
-Here `n` is the number of leaves and `top` is the hash at the top of the tree.
 
 The models read "multicommit" in two ways. In `haiku5.5`, `luna5.6`, and
 `sonnet4.6`, `multicommit(messages)` commits to a vector, and a separate call
@@ -70,18 +38,12 @@ In every crate, an opening of several positions omits each sibling that the
 verifier can recompute from the opened leaves. `luna5.6` and `sonnet4.6` attach
 a level and an index to every sibling hash and define no byte encoding.
 `haiku5.5` builds the tree on multiple threads; the others are sequential.
-`deepseekflash4.1`, `haiku5.5`, and `sol6` implement SHA-256 themselves;
+
+
+`deepseekflash4.1`, `haiku5.5`, and `sol6` implement SHA-256 themselves 👀;
 `luna5.6` and `sonnet4.6` use the `sha2` crate.
 
 ## 4. Findings
-
-Each finding below is reproduced by a test in the affected crate's
-`tests/exploits.rs`; each test passes when the attack succeeds. To run one:
-
-```sh
-cd luna5.6
-cargo test --test exploits
-```
 
 **Finding 1 (`luna5.6`, `sonnet4.6`: position binding fails).** The commitment
 is the bare top hash, so it does not determine `n`. The verifier takes `n` from
@@ -123,7 +85,5 @@ evidence of security.
 
 ## 5. What we did not do
 
-We did not prove anything. We did not check the three SHA-256 implementations
-beyond the tests their crates contain. We did not fuzz the decoders, measure
-performance, or look for side channels. The findings are those we saw on one
-reading of the code; there may be others.
+We did not prove anything. We did not check the three SHA-256 implementations. We did not measure
+performance, or look for side channels. There may be more findings.
