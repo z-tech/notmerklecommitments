@@ -35,9 +35,12 @@ short commitment, and a verifier that accepts or rejects a claimed opening "the
 message at position `i` is `m`". For a set of positions, one opening covers all
 of them.
 
-**Position binding.** No efficient adversary can output a commitment together
-with two accepting openings that assign different messages to the same
-position.
+**Position binding.** Once a commitment is published, the committer cannot
+open any position to two different messages. Formally: no efficient adversary
+can output a commitment `C`, a position `i`, two messages `m != m'`, and two
+proofs such that the verifier accepts both "position `i` of `C` holds `m`" and
+"position `i` of `C` holds `m'`". The adversary chooses `C` itself, so this
+covers a dishonest committer.
 
 All five crates are plain Merkle trees over SHA-256. None is hiding, and none
 claims to be.
